@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kravins Outlet Finder</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Outlet Finder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--or:#F5820A;--or2:#fff3e6;--nv:#1B2A4A;--nv2:#2c3e66;--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#6b7385;--ln:#e3e7ef;--ok:#1f9d55;--bad:#d64545;--r:10px}
 *{box-sizing:border-box}
@@ -17,6 +25,7 @@ a{color:var(--nv2)}
 .lbox{background:#fff;border-radius:16px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .logo{width:40px;height:40px;border-radius:10px;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.logoimg{display:block;width:auto}
 .brand h1{font-size:20px;margin:0;color:var(--nv)}
 .lbox p.sub{color:var(--mu);margin:0 0 22px}
 label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin:12px 0 5px}
@@ -139,7 +148,7 @@ td .s{color:var(--mu);font-size:12px}
 <!-- ============ LOGIN ============ -->
 <div id="login">
   <form class="lbox" id="loginForm" autocomplete="on">
-    <div class="brand"><div class="logo">K</div><h1>Kravins Outlet Finder</h1></div>
+    <div class="brand" style="flex-direction:column;align-items:flex-start;gap:4px"><img src="logo.png" alt="Kravins" class="logoimg" style="height:64px"><h1>Outlet Finder</h1></div>
     <p class="sub">Find any party by area, beat or distributor</p>
     <label for="lu">Username</label>
     <input type="text" id="lu" autocomplete="username" required>
@@ -153,13 +162,14 @@ td .s{color:var(--mu);font-size:12px}
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
   <header>
-    <div class="brand"><div class="logo">K</div><h1>Outlet Finder</h1></div>
+    <div class="brand"><img src="logo.png" alt="Kravins" class="logoimg" style="height:34px"><h1>Outlet Finder</h1></div>
     <div class="sp"></div>
     <div class="who"><span class="nm" id="whoName"></span><span class="role" id="whoRole"></span><br><span style="font-size:11px" id="dataStamp"></span></div>
     <div class="menu">
       <button class="btn sm sec" id="menuBtn">☰</button>
       <div class="menu-pop hidden" id="menuPop">
         <button data-m="admin" class="adm">⚙️ Admin panel</button>
+        <button data-m="install" id="instBtn">📲 Install app</button>
         <button data-m="refresh">🔄 Refresh data</button>
         <button data-m="pw">🔑 Change password</button>
         <button data-m="logout">🚪 Log out</button>
@@ -521,6 +531,7 @@ $('#expBtn').onclick=()=>{
 $('#menuBtn').onclick=e=>{ e.stopPropagation(); $('#menuPop').classList.toggle('hidden'); };
 document.addEventListener('click',()=>$('#menuPop').classList.add('hidden'));
 $('#menuPop').onclick=e=>{ const m=e.target.closest('button'); if(!m) return; const a=m.dataset.m;
+  if(a==='install') installApp();
   if(a==='logout') logout(); if(a==='refresh') loadData(null,true); if(a==='pw') changePw(); if(a==='admin') openAdmin('users'); };
 
 function changePw(){
@@ -612,6 +623,22 @@ async function doUpload(){
   } catch(e){ msg('Error: '+e.message); }
   finally { const a=$('#upGo'), b2=$('#rbGo'); if(a) a.disabled=false; if(b2) b2.disabled=false; }
 }
+
+/* ---------- install as app ---------- */
+let deferredPrompt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; });
+window.addEventListener('appinstalled',()=>{ deferredPrompt=null; toast('Outlet Finder installed'); });
+if (isStandalone()) $('#instBtn').classList.add('hidden');
+async function installApp(){
+  if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; return; }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  modal('<div class="mh"><div class="sp"><h2>Install Outlet Finder</h2><div class="s">Adds an app icon to your home screen</div></div><button class="close">×</button></div><div class="mb">'+
+    (ios ? '<p><b>iPhone / iPad (Safari):</b></p><ol><li>Tap the <b>Share</b> button (square with arrow ↑) at the bottom.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p class="s" style="color:var(--mu)">This works only in Safari, not in Chrome on iPhone.</p>'
+         : '<p><b>Android (Chrome):</b> tap the <b>⋮</b> menu at the top right → <b>Install app</b> (or <b>Add to Home screen</b>) → <b>Install</b>.</p><p><b>Computer (Chrome / Edge):</b> click the <b>install icon</b> (⊕ or 🖥) at the right end of the address bar → <b>Install</b>.</p>')+
+    '</div>');
+}
+if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- start ---------- */
 (async()=>{

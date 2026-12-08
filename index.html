@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kravins Outlet Finder</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--or:#F5820A;--or2:#fff3e6;--nv:#1B2A4A;--nv2:#2c3e66;--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#6b7385;--ln:#e3e7ef;--ok:#1f9d55;--bad:#d64545;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+button,input,select{font:inherit}
+.hidden{display:none!important}
+a{color:var(--nv2)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--nv),#0f1a30)}
+.lbox{background:#fff;border-radius:16px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.brand h1{font-size:20px;margin:0;color:var(--nv)}
+.lbox p.sub{color:var(--mu);margin:0 0 22px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin:12px 0 5px}
+input[type=text],input[type=password],input[type=search],select{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff;outline:none}
+input:focus,select:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(245,130,10,.15)}
+.btn{border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600;background:var(--or);color:#fff}
+.btn:hover{filter:brightness(.95)}
+.btn.sec{background:#fff;color:var(--nv);border:1px solid var(--ln)}
+.btn.dk{background:var(--nv)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.red{background:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
+/* top bar */
+header{background:var(--nv);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:30}
+header .brand h1{color:#fff;font-size:17px}
+header .logo{width:32px;height:32px;font-size:16px}
+header .sp{flex:1}
+.who{font-size:13px;opacity:.85;text-align:right;line-height:1.2}
+.role{display:inline-block;background:var(--or);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:4px}
+.role.user{background:#4b5d82}
+.menu{position:relative}
+.menu-pop{position:absolute;right:0;top:40px;background:#fff;color:var(--tx);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);min-width:200px;overflow:hidden}
+.menu-pop button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 14px;cursor:pointer}
+.menu-pop button:hover{background:var(--or2)}
+/* layout */
+main{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+aside{background:var(--card);border-radius:var(--r);padding:14px;align-self:start;position:sticky;top:68px;max-height:calc(100vh - 84px);overflow:auto;border:1px solid var(--ln)}
+aside h3{margin:0 0 4px;font-size:14px;color:var(--nv);display:flex;justify-content:space-between;align-items:center}
+.fbtn{width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 30px 8px 10px;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbtn::after{content:"▾";position:absolute;right:10px;top:8px;color:var(--mu)}
+.fbtn.on{border-color:var(--or);background:var(--or2);font-weight:600}
+.fbtn .x{position:absolute;right:26px;top:6px;color:var(--mu);padding:0 4px}
+.pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.2);width:320px;max-width:92vw;display:flex;flex-direction:column;max-height:60vh}
+.pop input{border:0;border-bottom:1px solid var(--ln);border-radius:10px 10px 0 0}
+.pop .opts{overflow:auto}
+.opt{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;cursor:pointer}
+.opt:hover,.opt.sel{background:var(--or2)}
+.opt .c{color:var(--mu);font-size:12px;white-space:nowrap}
+.opt.more{color:var(--mu);cursor:default;font-size:12px}
+.content{min-width:0}
+.searchrow{display:flex;gap:8px;margin-bottom:12px}
+.searchrow input{flex:1;padding:12px 14px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:10px 14px}
+.stat b{display:block;font-size:22px;color:var(--nv)}
+.stat span{color:var(--mu);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:var(--or2);border:1px solid #f9c48a;color:#8a4400;border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer}
+.chip:hover{text-decoration:line-through}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ln);margin-bottom:0;overflow-x:auto}
+.tab{background:none;border:0;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--mu);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:var(--nv);border-color:var(--or)}
+.panel{background:var(--card);border:1px solid var(--ln);border-top:0;border-radius:0 0 var(--r) var(--r)}
+.tools{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.tools .sp{flex:1}
+.tools select{width:auto;padding:6px 8px}
+.tw{overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{background:#f8f9fc;font-size:12px;color:var(--mu);font-weight:700;position:sticky;top:0;white-space:nowrap;cursor:pointer}
+th:hover{color:var(--nv)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fffaf4}
+td.n{text-align:right;white-space:nowrap}
+td .s{color:var(--mu);font-size:12px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 12px;color:var(--mu)}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+.cards{display:none}
+.ocard{padding:12px 14px;border-bottom:1px solid var(--ln);cursor:pointer}
+.ocard b{color:var(--nv)}
+.ocard .s{color:var(--mu);font-size:12px;margin-top:3px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(15,22,40,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+.md{background:#fff;border-radius:14px;width:100%;max-width:760px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mh{padding:18px 20px;border-bottom:1px solid var(--ln);display:flex;gap:12px;align-items:flex-start}
+.mh h2{margin:0;font-size:19px;color:var(--nv)}
+.mh .s{color:var(--mu);font-size:13px;margin-top:3px}
+.mh .sp{flex:1}
+.close{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--mu)}
+.mb{padding:16px 20px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.acts a,.acts button{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.wa{background:#25D366}
+.sec-h{font-size:12px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:0;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.kv div{padding:8px 12px;border-bottom:1px solid var(--ln)}
+.kv div:nth-child(odd){background:#f8f9fc;color:var(--mu);font-size:13px}
+.kv div:nth-last-child(-n+2){border-bottom:0}
+.tag{display:inline-block;background:#eef1f7;border-radius:20px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0}
+.tag.o{background:var(--or2);color:#8a4400}
+.link{color:var(--nv2);cursor:pointer;text-decoration:underline}
+.colpick{columns:2;margin:8px 0}
+.colpick label{display:flex;gap:6px;align-items:center;font-weight:400;color:var(--tx);font-size:13px;margin:4px 0}
+.prog{height:8px;background:var(--ln);border-radius:8px;overflow:hidden;margin:10px 0}
+.prog div{height:100%;background:var(--or);width:0;transition:width .2s}
+.note{background:#f8f9fc;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;color:var(--mu);font-size:13px}
+#loading{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--nv);font-weight:600}
+.spin{width:40px;height:40px;border:4px solid var(--ln);border-top-color:var(--or);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mfbtn{display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--nv);color:#fff;padding:10px 18px;border-radius:8px;z-index:80;font-size:13px}
+@media (max-width:860px){
+  main{grid-template-columns:1fr;padding:10px}
+  aside{position:static;max-height:none;display:none}
+  aside.open{display:block}
+  .mfbtn{display:inline-block}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat b{font-size:18px}
+  .who .nm{display:none}
+  #oTable{display:none}
+  .cards{display:block}
+  .kv{grid-template-columns:120px 1fr}
+  .colbtn{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <form class="lbox" id="loginForm" autocomplete="on">
+    <div class="brand"><div class="logo">K</div><h1>Kravins Outlet Finder</h1></div>
+    <p class="sub">Find any party by area, beat or distributor</p>
+    <label for="lu">Username</label>
+    <input type="text" id="lu" autocomplete="username" required>
+    <label for="lp">Password</label>
+    <input type="password" id="lp" autocomplete="current-password" required>
+    <div class="err" id="lerr"></div>
+    <button class="btn" style="width:100%;margin-top:6px" id="lbtn">Log in</button>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand"><div class="logo">K</div><h1>Outlet Finder</h1></div>
+    <div class="sp"></div>
+    <div class="who"><span class="nm" id="whoName"></span><span class="role" id="whoRole"></span><br><span style="font-size:11px" id="dataStamp"></span></div>
+    <div class="menu">
+      <button class="btn sm sec" id="menuBtn">☰</button>
+      <div class="menu-pop hidden" id="menuPop">
+        <button data-m="admin" class="adm">⚙️ Admin panel</button>
+        <button data-m="refresh">🔄 Refresh data</button>
+        <button data-m="pw">🔑 Change password</button>
+        <button data-m="logout">🚪 Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside id="filters">
+      <h3>Filters <button class="btn sm sec" id="clearAll">Clear all</button></h3>
+      <div id="fList"></div>
+    </aside>
+
+    <section class="content">
+      <div class="searchrow">
+        <button class="btn sec mfbtn" id="mfBtn">Filters</button>
+        <input type="search" id="q" placeholder="Search outlet, owner, phone, address, distributor…">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="stats" id="stats"></div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="outlets">Outlets (Parties)</button>
+        <button class="tab" data-t="dist">Distributors</button>
+        <button class="tab" data-t="beats">Beats</button>
+        <button class="tab" data-t="towns">Towns / Areas</button>
+      </div>
+      <div class="panel">
+        <div class="tools">
+          <span id="tInfo"></span><span class="sp"></span>
+          <button class="btn sm sec colbtn" id="colBtn">Columns</button>
+          <button class="btn sm sec adm" id="expBtn">⬇ Export CSV</button>
+        </div>
+        <div class="tw" id="tw"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="loading" class="hidden"><div class="spin"></div><div id="loadMsg">Loading…</div></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   SETTINGS - paste your Apps Script Web App URL here
+   ========================================================= */
+const API_URL = window.KF_API_URL || 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-IN');
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+function loading(on,msg){ $('#loading').classList.toggle('hidden',!on); if(msg) $('#loadMsg').textContent=msg; }
+
+let S = { token:null, user:null, version:null, H:[], R:[], ix:{}, f:{}, q:'', tab:'outlets', page:0, sort:null, cols:null, filtered:[] };
+
+async function api(action, data){
+  if (!/^https:\/\//.test(API_URL) && !window.KF_API_URL) throw new Error('API_URL is not set in index.html');
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({action, token:S.token}, data||{})) });
+  const j = await res.json();
+  if (!j.ok && j.error === 'SESSION_EXPIRED') { logout(true); throw new Error('Your session expired. Please log in again.'); }
+  return j;
+}
+
+/* ---------- IndexedDB cache for the outlet data ---------- */
+const DB = {
+  open(){ return new Promise((ok,no)=>{ const r=indexedDB.open('kravins_finder',1); r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); },
+  async get(k){ try{ const db=await this.open(); return await new Promise(ok=>{ const r=db.transaction('d').objectStore('d').get(k); r.onsuccess=()=>ok(r.result); r.onerror=()=>ok(null); }); }catch(e){ return null; } },
+  async put(k,v){ try{ const db=await this.open(); await new Promise(ok=>{ const t=db.transaction('d','readwrite'); t.objectStore('d').put(v,k); t.oncomplete=ok; t.onerror=ok; }); }catch(e){} },
+  async clear(){ try{ const db=await this.open(); await new Promise(ok=>{ const t=db.transaction('d','readwrite'); t.objectStore('d').clear(); t.oncomplete=ok; t.onerror=ok; }); }catch(e){} }
+};
+
+async function gunzipB64(b64){
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  if ('DecompressionStream' in window) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+  }
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js');
+  return pako.ungzip(bytes, { to:'string' });
+}
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('Could not load '+src)); document.head.appendChild(s); }); }
+
+/* ---------- login / session ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#lerr').textContent=''; $('#lbtn').disabled=true; $('#lbtn').textContent='Checking…';
+  try {
+    const j = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
+    if (!j.ok) { $('#lerr').textContent = j.error; return; }
+    S.token=j.token; S.user=j.user;
+    store.set('kf_token', j.token); store.set('kf_user', JSON.stringify(j.user));
+    $('#lp').value='';
+    await startApp(j.version);
+  } catch(err){ $('#lerr').textContent = err.message; }
+  finally { $('#lbtn').disabled=false; $('#lbtn').textContent='Log in'; }
+});
+
+function logout(silent){
+  if (!silent && S.token) api('logout').catch(()=>{});
+  S.token=null; S.user=null; S.R=[]; store.del('kf_token'); store.del('kf_user');
+  DB.clear();
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  closeModal();
+}
+
+async function startApp(serverVersion){
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#whoName').textContent = S.user.name;
+  const r=$('#whoRole'); r.textContent=S.user.role; r.className='role'+(S.user.role==='Admin'?'':' user');
+  document.querySelectorAll('.adm').forEach(el=>el.classList.toggle('hidden', S.user.role!=='Admin'));
+  await loadData(serverVersion);
+}
+
+async function loadData(serverVersion, force){
+  loading(true,'Loading outlet data…');
+  try {
+    if (!serverVersion) { const v = await api('version'); serverVersion = v.version; }
+    if (!serverVersion) { setData(null); if (S.user.role==='Admin') { toast('No data yet - upload the dump from Admin panel'); openAdmin('upload'); } return; }
+    let d = force ? null : await DB.get('data');
+    if (!d || d.v !== serverVersion) {
+      loading(true,'Downloading latest outlet data (one-time, ~4 MB)…');
+      const j = await api('data');
+      if (!j.ok) throw new Error(j.error==='NO_DATA' ? 'No outlet data uploaded yet.' : j.error);
+      loading(true,'Unpacking…');
+      d = JSON.parse(await gunzipB64(j.gz));
+      await DB.put('data', d);
+    }
+    setData(d);
+  } catch(err){ toast(err.message); }
+  finally { loading(false); }
+}
+
+/* ---------- data model ---------- */
+const FILTERS = [
+  { k:'Zone', l:'Zone' }, { k:'Region', l:'Region' }, { k:'Territory', l:'Territory' },
+  { k:'SuperStockist Name', l:'Super Stockist' }, { k:'Distributor', l:'Distributor' },
+  { k:'Beats', l:'Beat' }, { k:'Town', l:'Town / City' }, { k:'Market', l:'Area / Market' },
+  { k:'Outlets Type', l:'Outlet Type' }, { k:'Distributor Type', l:'Distributor Type' },
+  { k:'Outlets Verification Status', l:'Verification' }
+];
+const SEARCH_COLS = ['Outlets Name','Owners Name','Owners Number','Formatted Address','Address','Market','Town','Distributor','Beats','Outlet Erp Id','PIN','SubCity'];
+const DEFAULT_COLS = ['Outlets Name','Owners Name','Owners Number','Outlets Type','Market','Town','Beats','Distributor'];
+
+function setData(d){
+  S.H = d ? d.h : []; S.R = d ? d.r : []; S.version = d ? d.v : null;
+  S.ix = {}; S.H.forEach((h,i)=>S.ix[h]=i);
+  const sc = SEARCH_COLS.map(c=>S.ix[c]).filter(i=>i!=null);
+  S.srch = S.R.map(r => sc.map(i=>r[i]).join(' | ').toLowerCase());
+  const saved = (()=>{ try { return JSON.parse(store.get('kf_cols')||'null'); } catch(e){ return null; } })();
+  S.cols = (saved||DEFAULT_COLS).filter(c=>S.ix[c]!=null);
+  S.f = {}; S.page=0;
+  $('#dataStamp').textContent = d ? fmt(S.R.length)+' outlets · updated '+new Date(Number(S.version)).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'No data';
+  renderFilters(); refresh();
+}
+const val = (r,k) => S.ix[k]==null ? '' : r[S.ix[k]];
+
+function matches(i, skipKey){
+  const r = S.R[i];
+  for (const k in S.f) { if (k===skipKey) continue; if (val(r,k) !== S.f[k]) return false; }
+  if (S.qTerms && S.qTerms.length) { const s=S.srch[i]; for (const t of S.qTerms) if (s.indexOf(t)<0) return false; }
+  return true;
+}
+function refresh(){
+  S.qTerms = S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const out=[]; for (let i=0;i<S.R.length;i++) if (matches(i)) out.push(i);
+  S.filtered = out; S.page=0;
+  renderChips(); renderStats(); renderTab(); renderFilters();
+}
+
+/* ---------- filters ---------- */
+function renderFilters(){
+  const box=$('#fList'); box.innerHTML='';
+  FILTERS.filter(f=>S.ix[f.k]!=null).forEach(f=>{
+    const lab=document.createElement('label'); lab.textContent=f.l; box.appendChild(lab);
+    const on = f.k in S.f;
+    const b=document.createElement('button'); b.className='fbtn'+(on?' on':'');
+    b.innerHTML = on ? esc(S.f[f.k] || '(blank)')+'<span class="x" title="Clear">✕</span>' : '<span style="color:var(--mu)">All</span>';
+    b.onclick = e => { if (e.target.classList.contains('x')) { delete S.f[f.k]; refresh(); return; } openPop(b,f); };
+    box.appendChild(b);
+  });
+}
+let popEl=null;
+function closePop(){ if(popEl){ popEl.remove(); popEl=null; } }
+function openPop(btn,f){
+  closePop();
+  const counts=new Map();
+  for (let i=0;i<S.R.length;i++) if (matches(i,f.k)) { const v=val(S.R[i],f.k); counts.set(v,(counts.get(v)||0)+1); }
+  const list=[...counts.entries()].sort((a,b)=>b[1]-a[1]);
+  const p=document.createElement('div'); p.className='pop';
+  p.innerHTML='<input type="search" placeholder="Type to search '+esc(f.l)+'…"><div class="opts"></div>';
+  document.body.appendChild(p); popEl=p;
+  const rc=btn.getBoundingClientRect();
+  p.style.left=Math.min(rc.left, innerWidth-p.offsetWidth-8)+'px';
+  const top = rc.bottom+4; p.style.top = (top+300>innerHeight ? Math.max(8,rc.top-Math.min(innerHeight*.6,400)) : top)+'px';
+  const inp=p.querySelector('input'), opts=p.querySelector('.opts');
+  const draw=()=>{
+    const t=inp.value.toLowerCase().trim();
+    const m=list.filter(([v])=>!t || String(v).toLowerCase().includes(t));
+    opts.innerHTML = '<div class="opt" data-v="__all"><span>All</span><span class="c">'+fmt(list.reduce((a,b)=>a+b[1],0))+'</span></div>' +
+      m.slice(0,400).map(([v,c])=>'<div class="opt'+(S.f[f.k]===v?' sel':'')+'" data-v="'+esc(v)+'"><span>'+(v?esc(v):'<i>(blank)</i>')+'</span><span class="c">'+fmt(c)+'</span></div>').join('') +
+      (m.length>400?'<div class="opt more">+'+fmt(m.length-400)+' more - type to narrow</div>':'') +
+      (!m.length?'<div class="opt more">No match</div>':'');
+  };
+  draw(); inp.oninput=draw; setTimeout(()=>inp.focus(),10);
+  opts.onclick=e=>{ const o=e.target.closest('.opt'); if(!o||o.classList.contains('more')) return;
+    const v=o.dataset.v; if (v==='__all') delete S.f[f.k]; else S.f[f.k]=list.find(x=>String(x[0])===v)[0];
+    closePop(); refresh(); };
+}
+document.addEventListener('mousedown',e=>{ if(popEl && !popEl.contains(e.target) && !e.target.closest('.fbtn')) closePop(); });
+$('#clearAll').onclick=()=>{ S.f={}; S.q=''; $('#q').value=''; refresh(); };
+$('#mfBtn').onclick=()=>$('#filters').classList.toggle('open');
+let qT; $('#q').addEventListener('input',e=>{ clearTimeout(qT); qT=setTimeout(()=>{ S.q=e.target.value; refresh(); },200); });
+
+function setFilter(k,v){ S.f[k]=v; refresh(); }
+
+function renderChips(){
+  const c=$('#chips'); c.innerHTML='';
+  FILTERS.forEach(f=>{ if (S.f[f.k]!=null) { const ch=document.createElement('span'); ch.className='chip'; ch.textContent=f.l+': '+(S.f[f.k]||'(blank)')+' ✕'; ch.onclick=()=>{ delete S.f[f.k]; refresh(); }; c.appendChild(ch); } });
+}
+function uniq(k){ const s=new Set(); const i=S.ix[k]; if(i==null) return 0; for(const r of S.filtered) s.add(S.R[r][i]); return s.size; }
+function renderStats(){
+  $('#stats').innerHTML = [['Outlets',S.filtered.length],['Distributors',uniq('Distributor')],['Beats',uniq('Beats')],['Towns',uniq('Town')]]
+    .map(([l,n])=>'<div class="stat"><b>'+fmt(n)+'</b><span>'+l+'</span></div>').join('');
+}
+
+/* ---------- tabs ---------- */
+$('#tabs').onclick=e=>{ const t=e.target.closest('.tab'); if(!t) return; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t)); S.tab=t.dataset.t; S.page=0; S.sort=null; renderTab(); };
+
+function topCounts(rows,k,n){
+  const m=new Map(), i=S.ix[k]; if (i==null) return [];
+  for (const r of rows) { const v=S.R[r][i]; if(v) m.set(v,(m.get(v)||0)+1); }
+  const a=[...m.entries()].sort((x,y)=>y[1]-x[1]); return n?a.slice(0,n):a;
+}
+function groupBy(k){ const g=new Map(), i=S.ix[k]; for (const r of S.filtered){ const v=S.R[r][i]; if(!g.has(v)) g.set(v,[]); g.get(v).push(r); } return g; }
+const tagList=(arr,more)=>arr.map(([v,c])=>'<span class="tag">'+esc(v)+' <span class="s">'+fmt(c)+'</span></span>').join('')+(more>0?'<span class="s"> +'+more+' more</span>':'');
+
+function tableData(){
+  if (S.tab==='outlets') {
+    return { cols:S.cols.map(c=>({k:c,l:c})), rows:S.filtered.map(r=>({id:r, cells:S.cols.map(c=>val(S.R[r],c))})), click:r=>showOutlet(r.id) };
+  }
+  if (S.tab==='dist') {
+    const rows=[]; groupBy('Distributor').forEach((rs,d)=>{ const r0=S.R[rs[0]];
+      const towns=topCounts(rs,'Town'); const beats=new Set(rs.map(r=>val(S.R[r],'Beats')));
+      rows.push({id:d, cells:[d,val(r0,'Distributor Type'),val(r0,'SuperStockist Name'),[...new Set(rs.map(r=>val(S.R[r],'Territory')))].join(', '),beats.size,towns.slice(0,4).map(t=>t[0]).join(', ')+(towns.length>4?' +'+(towns.length-4):''),rs.length]}); });
+    return { cols:[{k:'Distributor'},{k:'Type'},{k:'Super Stockist'},{k:'Territory'},{k:'Beats',n:1},{k:'Main Towns'},{k:'Outlets',n:1}].map(c=>Object.assign({l:c.k},c)), rows, click:r=>showDistributor(r.id), def:[6,-1] };
+  }
+  if (S.tab==='beats') {
+    const rows=[]; const g=new Map();
+    for (const r of S.filtered){ const key=val(S.R[r],'Beats')+'\u0001'+val(S.R[r],'Distributor'); if(!g.has(key)) g.set(key,[]); g.get(key).push(r); }
+    g.forEach((rs,key)=>{ const [b,d]=key.split('\u0001'); const t=topCounts(rs,'Town'), a=topCounts(rs,'Market');
+      rows.push({id:b, cells:[b,d,val(S.R[rs[0]],'Territory'),val(S.R[rs[0]],'Region'),t.slice(0,3).map(x=>x[0]).join(', ')+(t.length>3?' +'+(t.length-3):''),a.slice(0,5).map(x=>x[0]).join(', ')+(a.length>5?' +'+(a.length-5):''),rs.length]}); });
+    return { cols:[{k:'Beat'},{k:'Distributor'},{k:'Territory'},{k:'Region'},{k:'Towns'},{k:'Main Areas'},{k:'Outlets',n:1}].map(c=>Object.assign({l:c.k},c)), rows, click:r=>setFilter('Beats',r.id), def:[0,1] };
+  }
+  const rows=[]; groupBy('Town').forEach((rs,t)=>{ const d=topCounts(rs,'Distributor');
+    rows.push({id:t, cells:[t||'(blank)',val(S.R[rs[0]],'Region'),d.length,d.slice(0,3).map(x=>x[0]+' ('+x[1]+')').join(', ')+(d.length>3?' +'+(d.length-3):''),new Set(rs.map(r=>val(S.R[r],'Beats'))).size,rs.length]}); });
+  return { cols:[{k:'Town'},{k:'Region'},{k:'Distributors',n:1},{k:'Who serves it'},{k:'Beats',n:1},{k:'Outlets',n:1}].map(c=>Object.assign({l:c.k},c)), rows, click:r=>setFilter('Town',r.id), def:[5,-1] };
+}
+
+const PAGE=50;
+function renderTab(){
+  const tw=$('#tw');
+  if (!S.R.length) { tw.innerHTML='<div class="empty">No outlet data loaded yet.'+(S.user&&S.user.role==='Admin'?' Open ☰ → Admin panel → Upload data.':' Ask your Admin to upload the outlet dump.')+'</div>'; $('#pager').innerHTML=''; $('#tInfo').textContent=''; return; }
+  const T=tableData(); S.T=T;
+  const sort = S.sort || (T.def ? {c:T.def[0],d:T.def[1]} : null);
+  if (sort) { const n=T.cols[sort.c]&&T.cols[sort.c].n; T.rows.sort((a,b)=>{ const x=a.cells[sort.c], y=b.cells[sort.c]; return (n ? (x-y) : String(x).localeCompare(String(y),'en',{numeric:true}))*sort.d; }); }
+  $('#colBtn').classList.toggle('hidden', S.tab!=='outlets');
+  const total=T.rows.length, pages=Math.max(1,Math.ceil(total/PAGE)); if (S.page>=pages) S.page=pages-1;
+  const slice=T.rows.slice(S.page*PAGE,(S.page+1)*PAGE);
+  $('#tInfo').textContent = fmt(total)+' '+({outlets:'outlets',dist:'distributors',beats:'beat-distributor rows',towns:'towns'}[S.tab]) + (S.tab==='outlets'?' · tap a row for full party details':' · tap a row to drill down');
+  if (!total) { tw.innerHTML='<div class="empty">Nothing matches these filters.</div>'; $('#pager').innerHTML=''; return; }
+  let h='<table id="'+(S.tab==='outlets'?'oTable':'gTable')+'"><thead><tr>'+T.cols.map((c,i)=>'<th data-c="'+i+'">'+esc(c.l)+(sort&&sort.c===i?(sort.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
+  h+=slice.map((r,ri)=>'<tr data-r="'+ri+'">'+r.cells.map((v,i)=>'<td'+(T.cols[i].n?' class="n"':'')+'>'+(T.cols[i].n?fmt(v):esc(v))+'</td>').join('')+'</tr>').join('');
+  h+='</tbody></table>';
+  if (S.tab==='outlets') h+='<div class="cards">'+slice.map((r,ri)=>{ const R=S.R[r.id];
+    return '<div class="ocard" data-r="'+ri+'"><b>'+esc(val(R,'Outlets Name'))+'</b> <span class="tag o">'+esc(val(R,'Outlets Type'))+'</span><div class="s">'+esc([val(R,'Owners Name'),val(R,'Owners Number')].filter(Boolean).join(' · '))+'</div><div class="s">'+esc([val(R,'Market'),val(R,'Town')].filter(Boolean).join(', '))+' · Beat: '+esc(val(R,'Beats'))+'</div><div class="s">'+esc(val(R,'Distributor'))+'</div></div>'; }).join('')+'</div>';
+  tw.innerHTML=h;
+  tw.querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>T.click(slice[+el.dataset.r]));
+  tw.querySelectorAll('th').forEach(th=>th.onclick=()=>{ const c=+th.dataset.c; const cur=S.sort||(T.def?{c:T.def[0],d:T.def[1]}:null); S.sort={c, d: cur&&cur.c===c ? -cur.d : (T.cols[c].n?-1:1)}; renderTab(); });
+  $('#pager').innerHTML = pages>1 ? '<button class="btn sm sec" id="pp" '+(S.page?'':'disabled')+'>‹ Prev</button> Page '+(S.page+1)+' of '+fmt(pages)+' <button class="btn sm sec" id="pn" '+(S.page<pages-1?'':'disabled')+'>Next ›</button>' : '';
+  if (pages>1){ $('#pp').onclick=()=>{S.page--;renderTab();$('#tabs').scrollIntoView({behavior:'smooth'});}; $('#pn').onclick=()=>{S.page++;renderTab();$('#tabs').scrollIntoView({behavior:'smooth'});}; }
+}
+
+/* ---------- modals ---------- */
+function modal(html){ $('#modalRoot').innerHTML='<div class="ov" id="ov"><div class="md">'+html+'</div></div>';
+  $('#ov').onclick=e=>{ if(e.target.id==='ov'||e.target.classList.contains('close')) closeModal(); }; }
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePop(); closeModal(); } });
+const kv=(pairs)=>'<div class="kv">'+pairs.filter(p=>p[1]!==''&&p[1]!=null).map(([k,v,raw])=>'<div>'+esc(k)+'</div><div>'+(raw?v:esc(v))+'</div>').join('')+'</div>';
+
+function phoneDigits(p){ let d=String(p||'').replace(/\D/g,''); if(d.length===12&&d.startsWith('91')) d=d.slice(2); return d.length===10?d:''; }
+
+function showOutlet(i){
+  const R=S.R[i], v=k=>val(R,k);
+  const ph=phoneDigits(v('Owners Number')), addr=v('Formatted Address')||[v('Address'),v('Market'),v('Town')].filter(Boolean).join(', ');
+  const shown=new Set(['Outlets Name','Owners Name','Owners Number','Outlets Type','Outlets Channel','Formatted Address','Address','Market','SubCity','Town','City','PIN','State','Outlet City','Distributor','Distributor Type','Distributor Email Id','Distributor Erp id','SuperStockist Name','SuperStockist Erp id','Territory','Beats','BeatERPId','Region','Zone']);
+  const shareTxt=[v('Outlets Name'),v('Owners Name')&&'Owner: '+v('Owners Name'),v('Owners Number')&&'Phone: '+v('Owners Number'),addr&&'Address: '+addr,'Beat: '+v('Beats'),'Distributor: '+v('Distributor')].filter(Boolean).join('\n');
+  modal('<div class="mh"><div class="sp"><h2>'+esc(v('Outlets Name'))+'</h2><div class="s"><span class="tag o">'+esc(v('Outlets Type')||'Type not set')+'</span>'+(v('Outlets Verification Status')?'<span class="tag">'+esc(v('Outlets Verification Status'))+'</span>':'')+(v('IsBlocked')==='Yes'?'<span class="tag" style="background:#fde2e2;color:var(--bad)">Blocked</span>':'')+'</div></div><button class="close">×</button></div><div class="mb">'+
+    '<div class="acts">'+(ph?'<a class="btn" href="tel:+91'+ph+'">📞 Call</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/91'+ph+'">💬 WhatsApp</a>':'')+
+    (addr?'<a class="btn dk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v('Outlets Name')+', '+addr)+'">📍 Map</a>':'')+
+    '<button class="btn sec" id="cpy">📋 Copy details</button><a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(shareTxt)+'">↗ Share</a></div>'+
+    '<div class="sec-h">Party / Contact</div>'+kv([['Outlet name',v('Outlets Name')],['Owner',v('Owners Name')],['Phone',v('Owners Number')],['Outlet type',v('Outlets Type')],['Channel',v('Outlets Channel')],['Outlet ERP ID',v('Outlet Erp Id')]])+
+    '<div class="sec-h">Address</div>'+kv([['Google address',v('Formatted Address')],['Address (as entered)',v('Address')],['Area / Market',v('Market')],['Sub-city',v('SubCity')],['Town',v('Town')],['PIN',v('PIN')],['City (dump)',v('City')],['State',v('State')]])+
+    '<div class="sec-h">Distribution</div>'+kv([['Distributor','<span class="link" id="goDist">'+esc(v('Distributor'))+'</span>',1],['Distributor type',v('Distributor Type')],['Distributor email',v('Distributor Email Id')?'<a href="mailto:'+esc(v('Distributor Email Id'))+'">'+esc(v('Distributor Email Id'))+'</a>':'',1],['Distributor ERP ID',v('Distributor Erp id')],['Super Stockist',v('SuperStockist Name')],['Territory',v('Territory')],['Beat',v('Beats')],['Region',v('Region')],['Zone',v('Zone')]])+
+    '<div class="sec-h">Other details</div>'+kv(S.H.filter(h=>!shown.has(h)).map(h=>[h,v(h)]))+
+    '</div>');
+  $('#goDist').onclick=()=>showDistributor(v('Distributor'));
+  $('#cpy').onclick=()=>{ navigator.clipboard.writeText(shareTxt).then(()=>toast('Copied')).catch(()=>toast('Copy not allowed here')); };
+}
+
+function showDistributor(d){
+  const di=S.ix['Distributor']; const rs=[]; for(let i=0;i<S.R.length;i++) if(S.R[i][di]===d) rs.push(i);
+  if(!rs.length) return; const r0=S.R[rs[0]], v=k=>val(r0,k);
+  const beats=new Map(); rs.forEach(r=>{ const b=val(S.R[r],'Beats'); if(!beats.has(b)) beats.set(b,[]); beats.get(b).push(r); });
+  const towns=topCounts(rs,'Town'), regions=topCounts(rs,'Region'), types=topCounts(rs,'Outlets Type');
+  const bt=[...beats.entries()].sort((a,b)=>b[1].length-a[1].length).map(([b,x])=>{ const t=topCounts(x,'Town',3), a=topCounts(x,'Market',6), am=new Set(x.map(r=>val(S.R[r],'Market'))).size-6;
+    return '<tr data-b="'+esc(b)+'"><td><b>'+esc(b)+'</b></td><td>'+esc(t.map(z=>z[0]).join(', '))+'</td><td>'+tagList(a,am)+'</td><td class="n">'+fmt(x.length)+'</td></tr>'; }).join('');
+  modal('<div class="mh"><div class="sp"><h2>'+esc(d)+'</h2><div class="s">'+esc(v('Distributor Type'))+' · '+fmt(rs.length)+' outlets · '+beats.size+' beats</div></div><button class="close">×</button></div><div class="mb">'+
+    '<div class="acts"><button class="btn" id="dOut">Show all outlets of this distributor</button>'+(v('Distributor Email Id')?'<a class="btn sec" href="mailto:'+esc(v('Distributor Email Id'))+'">✉ Email</a>':'')+'</div>'+
+    kv([['Distributor ERP ID',v('Distributor Erp id')],['Email',v('Distributor Email Id')],['Super Stockist',v('SuperStockist Name')],['Territory',[...new Set(rs.map(r=>val(S.R[r],'Territory')))].join(', ')],['Regions',tagList(regions),1],['Outlet types',tagList(types),1]])+
+    '<div class="sec-h">Towns covered ('+towns.length+')</div><div>'+tagList(towns.slice(0,40),towns.length-40)+'</div>'+
+    '<div class="sec-h">Beats & areas served</div><div class="tw"><table><thead><tr><th>Beat</th><th>Towns</th><th>Main areas</th><th>Outlets</th></tr></thead><tbody>'+bt+'</tbody></table></div></div>');
+  $('#dOut').onclick=()=>{ closeModal(); S.f={Distributor:d}; selectTab('outlets'); refresh(); };
+  document.querySelectorAll('#modalRoot tr[data-b]').forEach(tr=>tr.onclick=()=>{ closeModal(); S.f={Distributor:d,Beats:tr.dataset.b}; selectTab('outlets'); refresh(); });
+}
+function selectTab(t){ S.tab=t; S.sort=null; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); }
+
+/* ---------- column picker ---------- */
+$('#colBtn').onclick=()=>{
+  modal('<div class="mh"><div class="sp"><h2>Choose columns to show</h2><div class="s">Your choice is remembered on this device</div></div><button class="close">×</button></div><div class="mb"><div class="colpick">'+
+    S.H.map(h=>'<label><input type="checkbox" value="'+esc(h)+'" '+(S.cols.includes(h)?'checked':'')+'> '+esc(h)+'</label>').join('')+
+    '</div><div class="acts"><button class="btn" id="colOk">Apply</button><button class="btn sec" id="colDef">Reset to default</button></div></div>');
+  $('#colOk').onclick=()=>{ const sel=[...document.querySelectorAll('.colpick input:checked')].map(x=>x.value); if(!sel.length) return toast('Pick at least one column');
+    S.cols=S.H.filter(h=>sel.includes(h)); S.cols.sort((a,b)=>{ const ia=DEFAULT_COLS.indexOf(a), ib=DEFAULT_COLS.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib) || S.ix[a]-S.ix[b]; });
+    store.set('kf_cols',JSON.stringify(S.cols)); closeModal(); renderTab(); };
+  $('#colDef').onclick=()=>{ S.cols=DEFAULT_COLS.filter(c=>S.ix[c]!=null); store.del('kf_cols'); closeModal(); renderTab(); };
+};
+
+/* ---------- export (Admin) ---------- */
+$('#expBtn').onclick=()=>{
+  if (S.user.role!=='Admin') return;
+  let head, rows;
+  if (S.tab==='outlets') { head=S.H; rows=S.filtered.map(r=>S.R[r]); }
+  else { const T=S.T||tableData(); head=T.cols.map(c=>c.l); rows=T.rows.map(r=>r.cells); }
+  const csv='﻿'+[head,...rows].map(r=>r.map(c=>{ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='Kravins_'+S.tab+'_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  api('logExport',{detail:S.tab+' · '+rows.length+' rows · '+JSON.stringify(S.f)}).catch(()=>{});
+};
+
+/* ---------- menu ---------- */
+$('#menuBtn').onclick=e=>{ e.stopPropagation(); $('#menuPop').classList.toggle('hidden'); };
+document.addEventListener('click',()=>$('#menuPop').classList.add('hidden'));
+$('#menuPop').onclick=e=>{ const m=e.target.closest('button'); if(!m) return; const a=m.dataset.m;
+  if(a==='logout') logout(); if(a==='refresh') loadData(null,true); if(a==='pw') changePw(); if(a==='admin') openAdmin('users'); };
+
+function changePw(){
+  modal('<div class="mh"><div class="sp"><h2>Change password</h2></div><button class="close">×</button></div><div class="mb">'+
+    '<label>Current password</label><input type="password" id="p0"><label>New password (min 6)</label><input type="password" id="p1"><label>Repeat new password</label><input type="password" id="p2"><div class="err" id="perr"></div><button class="btn" id="pOk">Save</button></div>');
+  $('#pOk').onclick=async()=>{ if($('#p1').value!==$('#p2').value) return $('#perr').textContent='New passwords do not match';
+    try{ const j=await api('changePassword',{oldPassword:$('#p0').value,newPassword:$('#p1').value}); if(!j.ok) return $('#perr').textContent=j.error; closeModal(); toast('Password changed'); }catch(e){ $('#perr').textContent=e.message; } };
+}
+
+/* ---------- admin panel ---------- */
+async function openAdmin(tab){
+  if (S.user.role!=='Admin') return;
+  modal('<div class="mh"><div class="sp"><h2>Admin panel</h2><div class="s">Only Admins can see this</div></div><button class="close">×</button></div>'+
+    '<div class="tabs" style="padding:0 14px" id="aTabs"><button class="tab" data-a="users">Users</button><button class="tab" data-a="upload">Upload data</button><button class="tab" data-a="log">Activity log</button></div><div class="mb" id="aBody"></div>');
+  $('#aTabs').onclick=e=>{ const t=e.target.closest('.tab'); if(t) adminTab(t.dataset.a); };
+  adminTab(tab||'users');
+}
+async function adminTab(t){
+  document.querySelectorAll('#aTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.a===t));
+  const b=$('#aBody'); b.innerHTML='<div class="empty"><div class="spin" style="margin:auto"></div></div>';
+  try {
+    if (t==='users') { const j=await api('listUsers'); if(!j.ok) throw new Error(j.error); drawUsers(j.users); }
+    if (t==='log') { const j=await api('getLog'); if(!j.ok) throw new Error(j.error);
+      b.innerHTML='<div class="tw" style="max-height:60vh"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>'+j.log.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'; }
+    if (t==='upload') { const j=await api('dataInfo'); const i=j.info||{};
+      b.innerHTML='<div class="note">'+(i.rows?'Current data: <b>'+fmt(i.rows)+' outlets</b>, updated '+esc(i.updatedOn)+' by '+esc(i.updatedBy)+' ('+esc(i.fileName)+', '+esc(i.sizeMB)+' MB)':'No data uploaded yet.')+'</div>'+
+        '<label>Upload a new outlet dump (.xlsx or .csv)</label><input type="file" id="upF" accept=".xlsx,.xls,.csv">'+
+        '<p class="s" style="color:var(--mu);font-size:13px">This <b>replaces</b> all current outlet data. The file must have the standard dump headers (Territory, Beats, Distributor, Outlets Name…). Columns A–H (sales hierarchy) are kept in the Sheet but not shown in the app.</p>'+
+        '<div class="prog hidden" id="upP"><div></div></div><div id="upMsg" class="s"></div><div class="acts" style="margin-top:12px"><button class="btn" id="upGo" disabled>Upload & replace data</button><button class="btn sec" id="rbGo">Rebuild from Sheet</button></div>'+
+        '<p class="s" style="color:var(--mu);font-size:12px">Use "Rebuild from Sheet" if you pasted or edited data directly in the Google Sheet.</p>';
+      $('#upF').onchange=()=>{ $('#upGo').disabled=!$('#upF').files.length; };
+      $('#upGo').onclick=doUpload;
+      $('#rbGo').onclick=async()=>{ $('#rbGo').disabled=true; $('#upMsg').textContent='Rebuilding… (can take up to a minute)'; try{ const j=await api('rebuild'); if(!j.ok) throw new Error(j.error); $('#upMsg').textContent='Done: '+fmt(j.info.rows)+' outlets.'; await loadData(j.info.version); }catch(e){ $('#upMsg').textContent='Error: '+e.message; } $('#rbGo').disabled=false; };
+    }
+  } catch(e){ b.innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
+}
+function drawUsers(users){
+  const b=$('#aBody');
+  b.innerHTML='<div class="acts"><button class="btn" id="uNew">+ Add user</button></div><div class="tw"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead><tbody>'+
+    users.map((u,i)=>'<tr><td>'+esc(u.username)+'</td><td>'+esc(u.name)+'</td><td><span class="role'+(u.role==='Admin'?'':' user')+'">'+esc(u.role)+'</span></td><td>'+(u.active?'Active':'<span style="color:var(--bad)">Disabled</span>')+'</td><td>'+esc(u.lastLogin)+'</td><td style="white-space:nowrap"><button class="btn sm sec" data-e="'+i+'">Edit</button> <button class="btn sm red" data-d="'+i+'">Delete</button></td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="note" style="margin-top:12px"><b>Admin</b>: everything a User can do, plus add/disable users, upload new data, export CSV and see the activity log.<br><b>User</b>: search, filter and view all party and distributor details, call / WhatsApp / map.</div>';
+  $('#uNew').onclick=()=>userForm(null,users);
+  b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>userForm(users[+x.dataset.e],users));
+  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=async()=>{ const u=users[+x.dataset.d]; if(!confirm('Delete user "'+u.username+'"? This cannot be undone.')) return;
+    const j=await api('deleteUser',{username:u.username}); if(!j.ok) return toast(j.error); drawUsers(j.users); toast('User deleted'); });
+}
+function userForm(u,users){
+  const b=$('#aBody'); const isNew=!u; u=u||{username:'',name:'',role:'User',active:true};
+  b.innerHTML='<h3 style="margin:0 0 6px;color:var(--nv)">'+(isNew?'Add user':'Edit '+esc(u.username))+'</h3>'+
+    '<label>Username</label><input type="text" id="fu" value="'+esc(u.username)+'" '+(isNew?'':'disabled')+'>'+
+    '<label>Full name</label><input type="text" id="fn" value="'+esc(u.name)+'">'+
+    '<label>Role</label><select id="fr"><option'+(u.role==='User'?' selected':'')+'>User</option><option'+(u.role==='Admin'?' selected':'')+'>Admin</option></select>'+
+    '<label>Status</label><select id="fa"><option value="1"'+(u.active?' selected':'')+'>Active</option><option value="0"'+(u.active?'':' selected')+'>Disabled</option></select>'+
+    '<label>'+(isNew?'Password (min 6)':'New password (leave blank to keep current)')+'</label><input type="text" id="fp" autocomplete="off">'+
+    '<div class="err" id="ferr"></div><div class="acts"><button class="btn" id="fOk">Save</button><button class="btn sec" id="fCancel">Cancel</button></div>';
+  $('#fCancel').onclick=()=>drawUsers(users);
+  $('#fOk').onclick=async()=>{ $('#fOk').disabled=true;
+    try{ const j=await api('saveUser',{user:{username:$('#fu').value.trim(),name:$('#fn').value.trim(),role:$('#fr').value,active:$('#fa').value==='1',password:$('#fp').value}});
+      if(!j.ok){ $('#ferr').textContent=j.error; return; } drawUsers(j.users); toast('User saved'); }
+    catch(e){ $('#ferr').textContent=e.message; } finally{ const x=$('#fOk'); if(x) x.disabled=false; } };
+}
+
+async function doUpload(){
+  const f=$('#upF').files[0]; if(!f) return;
+  if(!confirm('Replace ALL outlet data with "'+f.name+'"?')) return;
+  const msg=t=>$('#upMsg').textContent=t, bar=p=>{ $('#upP').classList.remove('hidden'); $('#upP div').style.width=p+'%'; };
+  $('#upGo').disabled=true; $('#rbGo').disabled=true;
+  try {
+    msg('Reading file…'); bar(2);
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const all=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+    const hi=all.findIndex(r=>r.map(x=>String(x).trim()).includes('Outlets Name'));
+    if(hi<0) throw new Error('Could not find the header row (no "Outlets Name" column).');
+    const headers=all[hi].map(x=>String(x).trim());
+    const rows=all.slice(hi+1).filter(r=>r.some(c=>String(c).trim()!==''));
+    msg('Found '+fmt(rows.length)+' outlets. Uploading…');
+    let j=await api('uploadStart',{headers}); if(!j.ok) throw new Error(j.error);
+    const CH=3000;
+    for(let s=0;s<rows.length;s+=CH){
+      j=await api('uploadChunk',{startRow:s+2,rows:rows.slice(s,s+CH)}); if(!j.ok) throw new Error(j.error);
+      bar(5+85*Math.min(1,(s+CH)/rows.length)); msg('Uploaded '+fmt(Math.min(s+CH,rows.length))+' of '+fmt(rows.length)+'…');
+    }
+    msg('Building app data… (up to a minute)'); bar(93);
+    j=await api('uploadFinish',{fileName:f.name}); if(!j.ok) throw new Error(j.error);
+    bar(100); msg('Done: '+fmt(j.info.rows)+' outlets are live for all users.');
+    await loadData(j.info.version);
+  } catch(e){ msg('Error: '+e.message); }
+  finally { const a=$('#upGo'), b2=$('#rbGo'); if(a) a.disabled=false; if(b2) b2.disabled=false; }
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  const t=store.get('kf_token'), u=store.get('kf_user');
+  if (t && u) { S.token=t; try { S.user=JSON.parse(u); await startApp(); } catch(e){ logout(true); } }
+})();
+</script>
+</body>
+</html>
